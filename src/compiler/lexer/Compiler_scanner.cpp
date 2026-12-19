@@ -866,8 +866,9 @@ Token *Scanner::scanNumber(LexContext *ctx)
 	if (is_number(c)) {
 		/* first char */
 		if (is_number_literal(c)) c = next(ctx, src, i);
-		/* second char is includes 'b' or 'x' */
-		if ((is_number(c) || c == 'b' || c == 'x' || c == '_') && c != EOL) c = next(ctx, src, i);
+		/* second char is includes 'b' or 'x', or 'o' after '0' (0o755, Perl 5.34) */
+		bool is_octal_prefix = (c == 'o' || c == 'O') && src[ctx->smgr->idx] == '0';
+		if ((is_number(c) || c == 'b' || c == 'x' || c == '_' || is_octal_prefix) && c != EOL) c = next(ctx, src, i);
 		for (;(is_number(c) || is_hexchar(c) || c == '_') && c != EOL; c = next(ctx, src, i)) {}
 	}
 	if (c != '.' && c != 'e' && c != 'E') goto L_emit;

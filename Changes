@@ -1,6 +1,7 @@
 Revision history for Perl extension Compiler-Lexer.
 
 {{$NEXT}}
+     - support 0o octal literals (0o755) from Perl 5.34
 
 0.23 2020-01-02T03:09:25Z
      - support tokenize for Perl 5.24.1
