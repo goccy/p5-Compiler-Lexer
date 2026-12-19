@@ -202,6 +202,7 @@ public:
 	int cury_brace_count_inner_regex;
 	Token *here_document_tag_tk;
 	StringsQueue here_document_tags;
+	std::queue<bool> here_document_indents; /* true for <<~ (indented here-doc) */
 	StringMap regex_prefix_map;
 	StringMap regex_replace_map;
 	StringMap enable_regex_argument_func_map;
@@ -216,6 +217,9 @@ public:
 	bool isRegexEndDelim(LexContext *ctx);
 	bool isRegexDelim(LexContext *ctx, Token *prev_token, char symbol);
 	bool isHereDocument(LexContext *ctx, Token *prev_token);
+	bool isIndentedHereDocument(LexContext *ctx, Token *prev_token);
+	void pushHereDocumentTag(const std::string &tag, bool indented);
+	void popHereDocumentTag(void);
 	bool isPostDeref(LexContext *ctx);
 	bool isFormat(LexContext *ctx, Token *tk);
 	bool isVersionString(LexContext *ctx);
