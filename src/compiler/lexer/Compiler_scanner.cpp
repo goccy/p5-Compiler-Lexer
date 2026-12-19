@@ -130,7 +130,8 @@ Token *Scanner::scanQuote(LexContext *ctx, char quote)
 	}
 	ctx->clearBuffer();
 
-	if (prev_data == "<<" || (before_prev_data == "<<" && prev_data == "\\")) {
+	if (prev_data == "<<" ||
+		(before_prev_data == "<<" && (prev_data == "\\" || prev_data == "~"))) {
 		/* String is HereDocument */
 		std::string here_document_tag = string(ret->_data);
 		here_document_tag_tk = ret;
@@ -138,7 +139,7 @@ Token *Scanner::scanQuote(LexContext *ctx, char quote)
 			here_document_tag = "\n";
 			here_document_tag_tk->_data = "\n";
 		}
-		here_document_tags.push(here_document_tag);
+		pushHereDocumentTag(here_document_tag, before_prev_data == "<<" && prev_data == "~");
 		switch (quote) {
 		case '\'':
 			ret->info = tmgr->getTokenInfo(TokenType::HereDocumentRawTag);
@@ -301,12 +302,33 @@ bool Scanner::isHereDocument(LexContext *ctx, Token *tk)
 	string prev_tk_data = (idx >= 0) ? string(ctx->tmgr->beforeLastToken()->_data) : "";
 	string tk_data = (tk) ? string(tk->_data) : "";
 	char *token = ctx->buffer();
-	if ((tk_data == "<<" || (prev_tk_data == "<<" && tk_data == "\\")) &&
+	if ((tk_data == "<<" || (prev_tk_data == "<<" && (tk_data == "\\" || tk_data == "~"))) &&
 		strtod(token, NULL) == 0 && string(token) != "0" &&
 		(isupper(token[0]) || islower(token[0]) || token[0] == '_')) {
 		return true;
 	}
 	return false;
+}
+
+/* `<<~TAG` (Perl 5.26): the terminator may be indented */
+bool Scanner::isIndentedHereDocument(LexContext *ctx, Token *tk)
+{
+	int idx = ctx->tmgr->size() - 2;
+	string prev_tk_data = (idx >= 0) ? string(ctx->tmgr->beforeLastToken()->_data) : "";
+	string tk_data = (tk) ? string(tk->_data) : "";
+	return prev_tk_data == "<<" && tk_data == "~";
+}
+
+void Scanner::pushHereDocumentTag(const std::string &tag, bool indented)
+{
+	here_document_tags.push(tag);
+	here_document_indents.push(indented);
+}
+
+void Scanner::popHereDocumentTag(void)
+{
+	here_document_tags.pop();
+	here_document_indents.pop();
 }
 
 bool Scanner::isFormat(LexContext *, Token *tk)
@@ -391,8 +413,9 @@ Token *Scanner::scanPrevSymbol(LexContext *ctx, char )
 		Token *prev_before_tk = ctx->tmgr->lastToken();
 		if (isHereDocument(ctx, prev_before_tk)) {
 			/* Key is HereDocument */
+			bool indented = isIndentedHereDocument(ctx, prev_before_tk);
 			ret = ctx->tmgr->new_Token(token, ctx->finfo);
-			here_document_tags.push(string(token));
+			pushHereDocumentTag(string(token), indented);
 			here_document_tag_tk = ret;
 			ret->info = tmgr->getTokenInfo(TokenType::HereDocumentBareTag);
 		} else {
@@ -717,9 +740,10 @@ Token *Scanner::scanWordDelimiter(LexContext *ctx)
 	if (ctx->existsBuffer()) {
 		char *token = ctx->buffer();
 		if (isHereDocument(ctx, ctx->tmgr->lastToken())) {
+			bool indented = isIndentedHereDocument(ctx, ctx->tmgr->lastToken());
 			ret = ctx->tmgr->new_Token(token, ctx->finfo);
 			/* Key is HereDocument */
-			here_document_tags.push(string(token));
+			pushHereDocumentTag(string(token), indented);
 			here_document_tag_tk = ret;
 			ret->info = tmgr->getTokenInfo(TokenType::HereDocumentBareTag);
 		} else if (string(token) == "format") {
@@ -1166,12 +1190,18 @@ bool Scanner::isSkip(LexContext *ctx)
 	} else if (hereDocumentFlag()) {
 		std::string here_document_tag = here_document_tags.front();
 		size_t len = here_document_tag.size();
-		if (smgr->previousChar() == '\n' && idx + len < ctx->script_size) {
+		/* the terminator of an indented here-doc (<<~) may follow whitespace */
+		size_t indent = 0;
+		if (here_document_indents.front()) {
+			while (idx + indent < ctx->script_size &&
+				   (script[idx + indent] == ' ' || script[idx + indent] == '\t')) indent++;
+		}
+		if (smgr->previousChar() == '\n' && idx + indent + len < ctx->script_size) {
 			size_t i;
-			for (i = 0; i < len && script[idx + i] == here_document_tag.at(i); i++);
-			char tag_after_char = script[idx + i];
+			for (i = 0; i < len && script[idx + indent + i] == here_document_tag.at(i); i++);
+			char tag_after_char = script[idx + indent + i];
 			if (i == len && (tag_after_char == '\n' || tag_after_char == EOL)) {
-				ctx->progress = len;
+				ctx->progress = indent + len;
 				if (verbose) ctx->finfo.start_line_num++;
 				Token *tk = ctx->tmgr->new_Token(ctx->buffer(), ctx->finfo);
 				tk->info = tmgr->getTokenInfo(TokenType::HereDocument);
@@ -1181,7 +1211,7 @@ bool Scanner::isSkip(LexContext *ctx)
 				tk = ctx->tmgr->new_Token((char *)here_document_tag_tk->_data, ctx->finfo);
 				tk->info = tmgr->getTokenInfo(TokenType::HereDocumentEnd);
 				tmgr->add(tk);
-				here_document_tags.pop();
+				popHereDocumentTag();
 				skipFlag = false;
 				ret = false;
 			} else {
