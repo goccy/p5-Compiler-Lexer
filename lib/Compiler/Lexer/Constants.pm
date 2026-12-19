@@ -222,7 +222,10 @@ use constant {
     T_PostDerefHashSliceOpenBrace => 216,
     T_PostDerefHashSliceCloseBrace => 217,
     T_PostDerefCodeOpenParen => 218,
-    T_PostDerefCodeCloseParen => 219
+    T_PostDerefCodeCloseParen => 219,
+    T_DoubleDiamond => 220,
+    T_LogicalXOr => 221,
+    T_LogicalXOrEqual => 222
 };
 
 package Compiler::Lexer::SyntaxType;

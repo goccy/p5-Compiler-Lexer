@@ -492,7 +492,10 @@ TokenInfo decl_tokens[] = {
 	{Enum::Token::Type::PostDerefHashSliceOpenBrace, Enum::Token::Kind::Symbol, "PostDerefHashSliceOpenBrace", ""},
 	{Enum::Token::Type::PostDerefHashSliceCloseBrace, Enum::Token::Kind::Symbol, "PostDerefHashSliceCloseBrace", ""},
 	{Enum::Token::Type::PostDerefCodeOpenParen, Enum::Token::Kind::Symbol, "PostDerefCodeOpenParen", ""},
-	{Enum::Token::Type::PostDerefCodeCloseParen, Enum::Token::Kind::Symbol, "PostDerefCodeCloseParen", ""}
+	{Enum::Token::Type::PostDerefCodeCloseParen, Enum::Token::Kind::Symbol, "PostDerefCodeCloseParen", ""},
+	{Enum::Token::Type::DoubleDiamond, Enum::Token::Kind::Operator, "DoubleDiamond", "<<>>"},
+	{Enum::Token::Type::LogicalXOr, Enum::Token::Kind::Operator, "LogicalXOr", "^^"},
+	{Enum::Token::Type::LogicalXOrEqual, Enum::Token::Kind::Assign, "LogicalXOrEqual", "^^="}
 };
 
 TokenInfo type_to_info[] = {
@@ -715,6 +718,9 @@ TokenInfo type_to_info[] = {
 	{Enum::Token::Type::PostDerefHashSliceOpenBrace, Enum::Token::Kind::Symbol, "PostDerefHashSliceOpenBrace", ""},
 	{Enum::Token::Type::PostDerefHashSliceCloseBrace, Enum::Token::Kind::Symbol, "PostDerefHashSliceCloseBrace", ""},
 	{Enum::Token::Type::PostDerefCodeOpenParen, Enum::Token::Kind::Symbol, "PostDerefCodeOpenParen", ""},
-	{Enum::Token::Type::PostDerefCodeCloseParen, Enum::Token::Kind::Symbol, "PostDerefCodeCloseParen", ""}
+	{Enum::Token::Type::PostDerefCodeCloseParen, Enum::Token::Kind::Symbol, "PostDerefCodeCloseParen", ""},
+	{Enum::Token::Type::DoubleDiamond, Enum::Token::Kind::Operator, "DoubleDiamond", "<<>>"},
+	{Enum::Token::Type::LogicalXOr, Enum::Token::Kind::Operator, "LogicalXOr", "^^"},
+	{Enum::Token::Type::LogicalXOrEqual, Enum::Token::Kind::Assign, "LogicalXOrEqual", "^^="}
 };
 

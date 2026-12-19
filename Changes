@@ -1,6 +1,8 @@
 Revision history for Perl extension Compiler-Lexer.
 
 {{$NEXT}}
+     - support <<>> (Perl 5.22), ^^ (5.40) and ^^= (5.42) as new token types
+       DoubleDiamond, LogicalXOr and LogicalXOrEqual
 
 0.23 2020-01-02T03:09:25Z
      - support tokenize for Perl 5.24.1

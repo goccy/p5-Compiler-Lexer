@@ -526,6 +526,31 @@ Token *Scanner::scanCurSymbol(LexContext *ctx, char symbol)
 	return ret;
 }
 
+/* operators added after Perl 5.20 that are not in the gperf tables:
+ * `<<>>` (5.22), `^^` (5.40) and `^^=` (5.42) */
+Token *Scanner::scanNewOperator(LexContext *ctx, char symbol, char next_ch, char after_next_ch)
+{
+	using namespace TokenType;
+	ScriptManager *smgr = ctx->smgr;
+	TokenManager *tmgr = ctx->tmgr;
+	Token *ret = NULL;
+	if (symbol == '<' && next_ch == '<' && after_next_ch == '>' &&
+		smgr->idx + 3 < ctx->script_size && smgr->raw_script[smgr->idx + 3] == '>') {
+		ret = tmgr->new_Token((char *)"<<>>", ctx->finfo);
+		ret->info = tmgr->getTokenInfo(DoubleDiamond);
+		ctx->progress = 3;
+	} else if (symbol == '^' && next_ch == '^' && after_next_ch == '=') {
+		ret = tmgr->new_Token((char *)"^^=", ctx->finfo);
+		ret->info = tmgr->getTokenInfo(LogicalXOrEqual);
+		ctx->progress = 2;
+	} else if (symbol == '^' && next_ch == '^') {
+		ret = tmgr->new_Token((char *)"^^", ctx->finfo);
+		ret->info = tmgr->getTokenInfo(LogicalXOr);
+		ctx->progress = 1;
+	}
+	return ret;
+}
+
 Token *Scanner::scanTripleCharacterOperator(LexContext *ctx, char symbol, char next_ch, char after_next_ch)
 {
 	Token *ret = NULL;
@@ -703,6 +728,7 @@ Token *Scanner::scanSymbol(LexContext *ctx)
 	
 	if (!isRegexStarted) {
 		ret = scanPostDeref(ctx);
+		if (!ret) ret = scanNewOperator(ctx, symbol, next_ch, after_next_ch);
 		if (!ret) ret = scanTripleCharacterOperator(ctx, symbol, next_ch, after_next_ch);
 		if (!ret && !isRegex(ctx)) ret = scanDoubleCharacterOperator(ctx, symbol, next_ch);
 	}
