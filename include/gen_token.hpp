@@ -221,7 +221,10 @@ typedef enum {
 	PostDerefHashSliceOpenBrace,
 	PostDerefHashSliceCloseBrace,
 	PostDerefCodeOpenParen,
-	PostDerefCodeCloseParen
+	PostDerefCodeCloseParen,
+	DoubleDiamond,
+	LogicalXOr,
+	LogicalXOrEqual
 } Type;
 }
 

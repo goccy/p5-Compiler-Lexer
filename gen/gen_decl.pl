@@ -646,4 +646,7 @@ Symbol              PostDerefHashSliceOpenBrace
 Symbol              PostDerefHashSliceCloseBrace
 Symbol              PostDerefCodeOpenParen
 Symbol              PostDerefCodeCloseParen
+Operator            DoubleDiamond       <<>>
+Operator            LogicalXOr          ^^
+Assign              LogicalXOrEqual     ^^=
 Undefined       	Undefined

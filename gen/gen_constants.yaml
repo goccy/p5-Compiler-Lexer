@@ -99,6 +99,7 @@ token_type:
   T_DivEqual: 23
   T_Do: 87
   T_Double: 171
+  T_DoubleDiamond: 220
   T_ElseStmt: 97
   T_ElsifStmt: 98
   T_Environment: 141
@@ -159,6 +160,8 @@ token_type:
   T_LocalHashVar: 193
   T_LocalVar: 191
   T_LocalVarDecl: 161
+  T_LogicalXOr: 221
+  T_LogicalXOrEqual: 222
   T_Method: 64
   T_Mod: 5
   T_ModEqual: 24
