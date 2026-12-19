@@ -1,6 +1,7 @@
 Revision history for Perl extension Compiler-Lexer.
 
 {{$NEXT}}
+     - lex the argument of the :prototype attribute (Perl 5.20) as Prototype
 
 0.23 2020-01-02T03:09:25Z
      - support tokenize for Perl 5.24.1

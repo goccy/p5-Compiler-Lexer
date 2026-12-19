@@ -292,6 +292,12 @@ bool Scanner::isPrototype(LexContext *ctx)
 	if (symbol != '(') return false;
 	if (prev_data == "sub") return true;
 	if (prev_data != "{" && before_prev_data == "sub") return true;
+	/* sub f :prototype($) { ... } / sub :prototype($) { ... } (Perl 5.20) */
+	if (prev_data == ":" && ctx->existsBuffer() && string(ctx->buffer()) == "prototype") {
+		size_t size = ctx->tmgr->size();
+		if (before_prev_data == "sub") return true;
+		if (size >= 3 && string(ctx->tmgr->at(size - 3)->_data) == "sub") return true;
+	}
 	return false;
 }
 
